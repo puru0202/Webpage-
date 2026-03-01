@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Space Attendance Predictor</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Poppins', sans-serif;
+    overflow: hidden;
+    background: radial-gradient(circle at bottom, #0f2027, #203a43, #2c5364);
+    height: 100vh;
+}
+
+/* Twinkling stars */
+span {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    background: white;
+    animation: twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle {
+    from { opacity: 0.3; }
+    to { opacity: 1; }
+}
+
+/* Floating particles */
+.particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: rgba(255,255,255,0.6);
+    border-radius: 50%;
+    animation: float 10s linear infinite;
+}
+
+@keyframes float {
+    from { transform: translateY(100vh); }
+    to { transform: translateY(-10vh); }
+}
+
+/* Shooting Star */
+.shooting-star {
+    position: absolute;
+    width: 120px;
+    height: 2px;
+    background: linear-gradient(90deg, white, transparent);
+    transform: rotate(-45deg);
+    animation: shoot 1.2s ease-out forwards;
+}
+
+@keyframes shoot {
+    0% { opacity: 1; transform: translate(0,0) rotate(-45deg); }
+    100% { opacity: 0; transform: translate(-600px, 600px) rotate(-45deg); }
+}
+
+/* Glass Card */
+.container {
+    position: relative;
+    z-index: 10;
+    width: 380px;
+    margin: auto;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(15px);
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 0 30px rgba(255,255,255,0.2);
+    text-align: center;
+    color: white;
+}
+
+/* Title */
+h2 {
+    margin-bottom: 25px;
+    font-family: 'Orbitron', sans-serif;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-shadow: 0 0 15px rgba(255,255,255,0.7);
+}
+
+/* Inputs */
+input {
+    width: 95%;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-family: 'Poppins', sans-serif;
+}
+
+/* Button */
+button {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 30px;
+    background: white;
+    color: #333;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.3s ease;
+    font-family: 'Poppins', sans-serif;
+}
+
+button:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 20px white;
+}
+
+/* Result Box */
+#result {
+    margin-top: 25px;
+    padding: 15px;
+    border-radius: 15px;
+    font-size: 16px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: all 0.5s ease;
+}
+
+.show {
+    opacity: 1 !important;
+    transform: translateY(0) !important;
+}
+
+.success {
+    background: rgba(0, 255, 200, 0.1);
+    color: #00ffd0;
+    box-shadow: 0 0 20px rgba(0,255,200,0.5);
+}
+
+.warning {
+    background: rgba(255, 200, 0, 0.1);
+    color: #ffcc00;
+    box-shadow: 0 0 20px rgba(255,200,0,0.5);
+}
+
+.error {
+    background: rgba(255, 77, 109, 0.1);
+    color: #ff4d6d;
+    box-shadow: 0 0 20px rgba(255,77,109,0.5);
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2>Space Attendance Predictor</h2>
+
+    <input type="number" id="mid1" placeholder="Enter Mid 1 %">
+    <input type="number" id="mid2" placeholder="Enter Mid 2 %">
+
+    <button onclick="calculate()">Predict Mid 3</button>
+
+    <div id="result"></div>
+</div>
+
+<script>
+
+/* Background Stars */
+for(let i=0; i<150; i++){
+    let star = document.createElement("span");
+    star.style.top = Math.random() * 100 + "%";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.animationDelay = Math.random() * 2 + "s";
+    document.body.appendChild(star);
+}
+
+/* Floating Particles */
+for(let i=0; i<25; i++){
+    let particle = document.createElement("div");
+    particle.className = "particle";
+    particle.style.left = Math.random() * 100 + "%";
+    particle.style.animationDuration = (6 + Math.random() * 6) + "s";
+    document.body.appendChild(particle);
+}
+
+/* Shooting Stars */
+function createShootingStar() {
+    let star = document.createElement("div");
+    star.className = "shooting-star";
+    star.style.top = Math.random() * 50 + "%";
+    star.style.left = Math.random() * 100 + "%";
+    document.body.appendChild(star);
+
+    setTimeout(() => {
+        star.remove();
+    }, 1200);
+}
+
+setInterval(createShootingStar, 5500);
+
+/* Attendance Logic */
+function calculate() {
+
+    let m1 = parseFloat(document.getElementById("mid1").value);
+    let m2 = parseFloat(document.getElementById("mid2").value);
+    let resultDiv = document.getElementById("result");
+
+    resultDiv.className = "";
+
+    if (isNaN(m1) || isNaN(m2)) {
+        resultDiv.className = "error";
+        resultDiv.innerHTML = "Please enter valid percentages.";
+        resultDiv.classList.add("show");
+        return;
+    }
+
+    let total = m1 + m2;
+    let requiredMid3 = 225 - total;
+    let currentAverage = total / 2;
+
+    if (requiredMid3 > 100) {
+        resultDiv.className = "error";
+        resultDiv.innerHTML =
+        "Required Mid 3: " + requiredMid3.toFixed(2) +
+        "% (Not achievable)";
+    } 
+    else if (requiredMid3 <= 0) {
+        resultDiv.className = "success";
+        resultDiv.innerHTML =
+        "You have already secured 75% overall attendance.";
+    }
+    else {
+        resultDiv.className = "warning";
+        resultDiv.innerHTML =
+        "Current Average: " + currentAverage.toFixed(2) + "%<br>" +
+        "Required in Mid 3: " + requiredMid3.toFixed(2) + "%";
+    }
+
+    resultDiv.classList.add("show");
+}
+</script>
+
+</body>
+</html>
